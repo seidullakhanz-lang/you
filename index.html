@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>Шалқан ойыны</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background: linear-gradient(to right, #c2f0c2, #fff59d);
+    text-align:center;
+    padding:20px;
+}
+
+h1{
+    color:#2e7d32;
+}
+
+#stats{
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+#game{
+    background:white;
+    max-width:650px;
+    margin:auto;
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0 0 15px gray;
+}
+
+button{
+    padding:10px 20px;
+    margin:8px;
+    border:none;
+    border-radius:12px;
+    background:#4caf50;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#1b5e20;
+    transform:scale(1.1);
+}
+
+#turnip{
+    font-size:70px;
+    animation: shake 1s infinite alternate;
+}
+
+@keyframes shake{
+    from{ transform: rotate(-5deg); }
+    to{ transform: rotate(5deg); }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🌱 Шалқан 🌱</h1>
+
+<div id="stats">
+⭐ Ұпай: <span id="score">0</span> |
+❤️ Өмір: <span id="lives">3</span> |
+⏳ Уақыт: <span id="time">40</span>
+</div>
+
+<div id="game">
+    <div id="turnip">🥬</div>
+    <p id="story"></p>
+    <div id="choices"></div>
+</div>
+
+<script>
+let score = 0;
+let lives = 3;
+let timeLeft = 40;
+let step = 0;
+let pullPower = 0;
+
+const story = document.getElementById("story");
+const choices = document.getElementById("choices");
+
+function updateScore(p){
+    score += p;
+    document.getElementById("score").innerText = score;
+}
+
+function updateLives(l){
+    lives += l;
+    document.getElementById("lives").innerText = lives;
+    if(lives <= 0){
+        endGame("💀 Өмір бітті! Шалқан шықпады!");
+    }
+}
+
+function startTimer(){
+    const timer = setInterval(()=>{
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+        if(timeLeft <= 0){
+            clearInterval(timer);
+            endGame("⏰ Уақыт бітті!");
+        }
+    },1000);
+}
+
+function nextStep(choice){
+
+    if(step === 0){
+        story.innerHTML = "Ата үлкен шалқан екті 🌱 Ол өсіп үлкен болды!";
+        choices.innerHTML = `
+            <button onclick="nextStep(1)">Тарту 💪</button>
+        `;
+        step++;
+    }
+
+    else if(step === 1){
+        story.innerHTML = "Ата тартты, бірақ шықпады! Кімді шақырады?";
+        choices.innerHTML = `
+            <button onclick="addHelper('Әже')">Әже 👵</button>
+            <button onclick="addHelper('Қыз')">Қыз 👧</button>
+        `;
+        step++;
+    }
+}
+
+function addHelper(name){
+    updateScore(5);
+    story.innerHTML = name + " келді! Бірақ шалқан әлі шықпады!";
+    choices.innerHTML = `
+        <button onclick="miniGame()">Бәрі бірге тарту 🤝</button>
+    `;
+}
+
+function miniGame(){
+    story.innerHTML = "Тез-тез батырманы бас! 10 рет бассаң шалқан шығады!";
+    choices.innerHTML = `
+        <button onclick="pull()">Тарту! 💪</button>
+        <p>Күш: <span id="power">0</span>/10</p>
+    `;
+}
+
+function pull(){
+    pullPower++;
+    document.getElementById("power").innerText = pullPower;
+
+    if(pullPower >= 10){
+        updateScore(20);
+        endGame("🎉 Жарайсың! Шалқан шықты! Барлығы бірге жеңді! Жалпы ұпай: " + score);
+    }
+}
+
+function endGame(message){
+    story.innerHTML = message + "<br><br>✨ Бірлік болса – тірлік бар!";
+    choices.innerHTML = `<button onclick="location.reload()">Қайта ойнау 🔄</button>`;
+}
+
+nextStep();
+startTimer();
+</script>
+
+</body>
+</html>
